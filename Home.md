@@ -1,111 +1,46 @@
-Welcome to the iOS-Custom-Browser wiki!  
-Current version is 1.0.  
+# Custom Browser Without SDK Integration
+Current version is 2.1  
 
-#Steps to enable CUSTOM BROWSER with PayU iOS SDK
+***
 
-###Changes to PayUPaymentResultViewController.m  
-####1) Add these imports and defines
 
-	#import "PayU_CB_SDK.h"
-	#define DETECT_BANK_KEY @"detectBank"
-	#define INIT  @"init"
+1. Download [**iOS-CustomBrowser**](https://github.com/payu-intrepos/iOS-Custom-Browser) kit from github. You can also download the [sample app](https://github.com/payu-intrepos/iOS-SDK-Sample-App/tree/CBWithoutSDK) for reference  
+2. Extract required compressed file. i.e. Release-iphoneos for running the app on iPhone and Release-iphonesimulator for simulator  
+3. Drag and drop the extracted content (two items - a folder and a static lib) into your project
+4. Add **_libz.dylib_** libraries into your project
+5. Changes in your **UIWebView controller** (file where you are writing the logic for populating UIWebView for payment):  
+ a. Make sure you have confirmed `UIWebViewDelegate` protocol in the webview controller  
+`#import "PayU_CB_SDK.h"`  
+ b. Create property of `CBConnection`  
+`@property (strong,nonatomic) CBConnection *CBC;`  
+ c. **viewDidLoad:**
+ * Initialize the object of `CBConnection` and call `loadPayuActivityIndicator` & `InitialSetup` method. While initializing object we are passing 2 parameters `self.view` and `_resultWebView` (pass object of your webview)  
 
-####2) Conform “CBConnectionHandlerDelegate”  delegate
+          _CBC = [[CBConnection alloc]init:self.view webView:_resultWebView];  
+          [_CBC InitialSetup];  
+ * Add observer for `UIApplicationDidEnterBackgroundNotification`  
+
+          [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appGoingInBackground:)  
+            name:UIApplicationDidEnterBackgroundNotification object:nil];  
+          if ([self.navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)]) {  
+              self.navigationController.interactivePopGestureRecognizer.enabled = NO;  
+          }  
 	
-	@interface PayUPaymentResultViewController () <UIWebViewDelegate,CBConnectionHandlerDelegate>
+ * Add the definition of `appGoingInBackground` selector:
 
-####3) Create following properties
+          - (void) appGoingInBackground:(NSNotification *) notification  
+          {  
+            [self.view endEditing:YES];  
+          }  
 
-    @property (nonatomic,strong) CBConnectionHandler *handler;
-    @property (nonatomic,assign) BOOL isBankFound;
-    @property (nonatomic,assign) BOOL isWebViewLoadFirstTime;
-
-####4) Add to ViewDidLoad method
-
-    _isBankFound = NO;
-    [self loadJavascript];
-    _resultWebView.scalesPageToFit = YES;
-
-####5) Add to webViewDidFinishLoad method
-    
-    _resultWebView.scalesPageToFit = NO;
-    [self startStopIndicator:NO];
-
-    if(!_isBankFound){
-        [_handler runIntializeJSOnWebView];
-    }
-    else{
-        [_handler runBankSpecificJSOnWebView];
-    }
-
-####6) Add to webView: shouldStartLoadWithRequest
-    
-    if (_handler) {
-            [_handler closeCB];
-        } else {
-            NSLog(@"Error: _handler NIL");
-        }
-
-####7) Add following methods
-
-    #pragma mark - JavaScript delegate
-    
-    -(void) runIntializeJSOnWebView{
-     
-        /****-------------Setting JavaScript Context-----------***/
-        if(!_isBankFound)
-            [_handler runIntializeJSOnWebView];
-    }
-    
-    -(void) loadJavascript{
-        
-        // create Connection handler
-        if(!_handler){
-            _handler = [[CBConnectionHandler alloc] init];
-            _handler.connectionHandlerDelegate = self;
-            _handler.resultView = self.view;
-            _handler.resultWebView = _resultWebView;
-            _handler.resultViewController = self;
-        }
-        [_handler downloadInitializeJS];
-    }
-    
-    #pragma mark - CBConnectionHandler Delegate
-    
-    - (void) bankSpecificJSDownloded{
-    }
-    
-    - (void) bankNameFound:(NSString *) bankName{
-        _isBankFound = YES;
-    }
-    
-    - (void) adjustWebViewHeight:(BOOL) upOrDown
-    {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            
-            if(upOrDown){
-                [_resultWebView removeConstraints:_resultWebView.constraints];
-    
-                _resultWebView.scalesPageToFit = YES;
-                CGRect webViewFrame = _resultWebView.frame;
-                webViewFrame.size.height = webViewFrame.size.height - 237;
-                _resultWebView.frame = webViewFrame;
-                NSLog(@"WebViewFrame when CB is on Screen = %@",NSStringFromCGRect(_resultWebView.frame));
-            }
-            else{
-                [_resultWebView removeConstraints:_resultWebView.constraints];
-                _resultWebView.scalesPageToFit = NO;
-                CGRect webViewFrame = _resultWebView.frame;
-                webViewFrame.size.height = webViewFrame.size.height + 237;
-                _resultWebView.frame = webViewFrame;
-            }
-        });
-    }
-    
-    - (void) addViewInResultView:(UIView *) aView{
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self.view addSubview:aView];
-            [aView setNeedsDisplay];
-        });
-    
-    }
+viewWillDisappear call “deallocHandler” method of “CBConnection” as below:
+	[_CBC deallocHandler];
+webViewDidFinishLoad: call “payUWebViewDidFinishLoad:” method of “CBConnection”. Parameter “webview” is same as it coming from “webViewDidFinishLoad” delegate method as below:
+		[_CBC payUWebViewDidFinishLoad:webView];
+shouldStartLoadWithRequest: call “payUWebView:webView shouldStartLoadWithRequest:request” method of “CBConnection”. Parameter “webview” & “request” is same as it coming from “shouldStartLoadWithRequest” delegate method  as below:
+		if (_CBC) {
+    			return  [_CBC payUWebView:webView shouldStartLoadWithRequest:request];
+		}
+		else
+    			return true;
+Now compile and run your project. You will be able to see Custom Browser.
