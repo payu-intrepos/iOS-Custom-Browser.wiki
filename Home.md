@@ -23,23 +23,26 @@ Current version is 2.1
           [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appGoingInBackground:)  
             name:UIApplicationDidEnterBackgroundNotification object:nil];  
           if ([self.navigationController respondsToSelector:@selector(interactivePopGestureRecognizer)]) {  
-              self.navigationController.interactivePopGestureRecognizer.enabled = NO;  
+            self.navigationController.interactivePopGestureRecognizer.enabled = NO;  
           }  
 	
- * Add the definition of `appGoingInBackground` selector:
+ d. Add the definition of `appGoingInBackground` selector:  
 
-          - (void) appGoingInBackground:(NSNotification *) notification  
-          {  
-            [self.view endEditing:YES];  
-          }  
+      - (void) appGoingInBackground:(NSNotification *) notification  
+      {  
+        [self.view endEditing:YES];  
+      }  
 
-viewWillDisappear call “deallocHandler” method of “CBConnection” as below:
-	[_CBC deallocHandler];
-webViewDidFinishLoad: call “payUWebViewDidFinishLoad:” method of “CBConnection”. Parameter “webview” is same as it coming from “webViewDidFinishLoad” delegate method as below:
-		[_CBC payUWebViewDidFinishLoad:webView];
-shouldStartLoadWithRequest: call “payUWebView:webView shouldStartLoadWithRequest:request” method of “CBConnection”. Parameter “webview” & “request” is same as it coming from “shouldStartLoadWithRequest” delegate method  as below:
-		if (_CBC) {
-    			return  [_CBC payUWebView:webView shouldStartLoadWithRequest:request];
+ e. **viewWillDisappear** call `deallocHandler` method of `CBConnection`:  
+
+      [_CBC deallocHandler];  
+
+ f. **webViewDidFinishLoad**: call `payUWebViewDidFinishLoad:` method of `CBConnection`. Parameter `webview` is same as it coming from `webViewDidFinishLoad` delegate method as below:  
+
+      [_CBC payUWebViewDidFinishLoad:webView];  
+shouldStartLoadWithRequest: call `payUWebView:webView shouldStartLoadWithRequest:request` method of `CBConnection`. Parameter `webview` & `request` is same as it coming from `shouldStartLoadWithRequest` delegate method  as below:
+		if (_CBC) {  
+    		  return [_CBC payUWebView:webView shouldStartLoadWithRequest:request];  
 		}
 		else
     			return true;
