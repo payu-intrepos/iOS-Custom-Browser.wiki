@@ -37,13 +37,16 @@ Current version is 2.1
 
       [_CBC deallocHandler];  
 
- f. **webViewDidFinishLoad**: call `payUWebViewDidFinishLoad:` method of `CBConnection`. Parameter `webview` is same as it coming from `webViewDidFinishLoad` delegate method as below:  
+ f. **webViewDidFinishLoad**: call `payUWebViewDidFinishLoad:` method of `CBConnection`. Parameter `webview` is same as it coming from `webViewDidFinishLoad` delegate method:  
 
       [_CBC payUWebViewDidFinishLoad:webView];  
-shouldStartLoadWithRequest: call `payUWebView:webView shouldStartLoadWithRequest:request` method of `CBConnection`. Parameter `webview` & `request` is same as it coming from `shouldStartLoadWithRequest` delegate method  as below:
-		if (_CBC) {  
-    		  return [_CBC payUWebView:webView shouldStartLoadWithRequest:request];  
-		}
-		else
-    			return true;
-Now compile and run your project. You will be able to see Custom Browser.
+ g. **shouldStartLoadWithRequest**: call `payUWebView:webView shouldStartLoadWithRequest:request` method of `CBConnection`. Parameter `webview` & `request` is same as it coming from `shouldStartLoadWithRequest` delegate method:  
+
+      if (_CBC) {  
+        return [_CBC payUWebView:webView shouldStartLoadWithRequest:request];  
+      }
+      else {
+        return true;
+      }
+
+6. Now compile and run your project. You will be able to see Custom Browser.
