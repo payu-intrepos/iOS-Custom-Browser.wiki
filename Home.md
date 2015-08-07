@@ -10,10 +10,10 @@ Current version is 2.1
 4. Add **_libz.dylib_** libraries into your project
 5. Changes in your **UIWebView controller** (file where you are writing the logic for populating UIWebView for payment):  
  a. Make sure you have confirmed `UIWebViewDelegate` protocol in the webview controller  
-`#import "PayU_CB_SDK.h"`  
- b. Create property of `CBConnection`  
+ b. `#import "PayU_CB_SDK.h"`  
+ c. Create property of `CBConnection`  
 `@property (strong,nonatomic) CBConnection *CBC;`  
- c. **viewDidLoad:**
+ d. **viewDidLoad:**
  * Initialize the object of `CBConnection` and call `loadPayuActivityIndicator` & `InitialSetup` method. While initializing object we are passing 2 parameters `self.view` and `_resultWebView` (pass object of your webview)  
 
           _CBC = [[CBConnection alloc]init:self.view webView:_resultWebView];  
@@ -26,21 +26,21 @@ Current version is 2.1
             self.navigationController.interactivePopGestureRecognizer.enabled = NO;  
           }  
 	
- d. Add the definition of `appGoingInBackground` selector:  
+ e. Add the definition of `appGoingInBackground` selector:  
 
       - (void) appGoingInBackground:(NSNotification *) notification  
       {  
         [self.view endEditing:YES];  
       }  
 
- e. **viewWillDisappear** call `deallocHandler` method of `CBConnection`:  
+ f. **viewWillDisappear** call `deallocHandler` method of `CBConnection`:  
 
       [_CBC deallocHandler];  
 
- f. **webViewDidFinishLoad**: call `payUWebViewDidFinishLoad:` method of `CBConnection`. Parameter `webview` is same as it coming from `webViewDidFinishLoad` delegate method:  
+ g. **webViewDidFinishLoad**: call `payUWebViewDidFinishLoad:` method of `CBConnection`. Parameter `webview` is same as it coming from `webViewDidFinishLoad` delegate method:  
 
       [_CBC payUWebViewDidFinishLoad:webView];  
- g. **shouldStartLoadWithRequest**: call `payUWebView:webView shouldStartLoadWithRequest:request` method of `CBConnection`. Parameter `webview` & `request` is same as it coming from `shouldStartLoadWithRequest` delegate method:  
+ h. **shouldStartLoadWithRequest**: call `payUWebView:webView shouldStartLoadWithRequest:request` method of `CBConnection`. Parameter `webview` & `request` is same as it coming from `shouldStartLoadWithRequest` delegate method:  
 
       if (_CBC) {  
         return [_CBC payUWebView:webView shouldStartLoadWithRequest:request];  
